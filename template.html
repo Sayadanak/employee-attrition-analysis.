@@ -1,0 +1,30 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Attrition | Model comparison</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f5f3;color:#102b40;font:16px/1.5 system-ui;margin:auto;max-width:1100px;padding:3%}section,header{background:white;padding:22px;border-radius:16px;margin-bottom:16px}header{background:#102b40;color:white}small{letter-spacing:.08em;color:#87e4cf;font-weight:bold}h1,h2,p{margin:6px 0 12px}h1{font-size:clamp(28px,4vw,44px);line-height:1.15}select{background:white;color:#102b40;border:1px solid #9cafbd;padding:9px;border-radius:6px;font:inherit;max-width:100%}div{display:flex;gap:14px;flex-wrap:wrap}article{flex:1;min-width:115px;background:#edf6f3;border-radius:8px;padding:12px}b{font-size:26px;color:#006f60;display:block}table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap}th,td{padding:10px;border-bottom:1px solid #cad5df}th:first-child{text-align:left}aside{overflow:auto}i{display:inline-block;background:#087a69;height:12px;border-radius:3px}a{color:#006958}summary{cursor:pointer}label{max-width:100%}label select{display:block}#summary{margin:15px 0}#importance p{margin:4px 0}strong{color:#a5412c}
+</style>
+<header><small>PEOPLE ANALYTICS / IBM FICTIONAL DATA</small><h1>Which departures did the model miss?</h1>Compare 1,470 historical labels using five-fold cross-validation. No dates or reasons for departure are available.</header>
+<section><h2>01 &nbsp; Explore the sample</h2><div><label>Department<select id=dept><option value="">All departments</option></select></label><label>Overtime<select id=ot><option value="">Both groups</option><option>Yes</option><option>No</option></select></label><label>Work-life balance score<select id=bal><option value="">All scores</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label></div><div id=summary aria-live=polite></div><p id=context></p>These filters affect the sample summary only. Group differences cannot establish cause.</section>
+<section><h2>02 &nbsp; Compare models across all records</h2>
+<label>Classification threshold<select id=cut><option>0.20</option><option selected>0.30</option><option>0.40</option><option>0.50</option></select></label>
+<p>A score at or above the threshold counts as a predicted departure. A lower threshold usually catches more departures and raises more false alarms.</p>
+<aside><table><thead><tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC AUC</th><th>Avg. precision</th></tr></thead><tbody id=perf></tbody></table></aside>
+<aside><table><thead><tr><th>Model</th><th>Detected</th><th>Missed</th><th>False alarms</th><th>Correct stays</th></tr></thead><tbody id=counts></tbody></table></aside><p id=story aria-live=polite></p>
+<details><summary>How to interpret the scores</summary>Precision is the share of predicted departures that occurred. Recall is the share of departures detected. F1 is their harmonic mean. ROC AUC and average precision evaluate ranking across thresholds. The baseline never predicts departure, so precision is undefined. F1 is zero.</details></section>
+<section><h2>03 &nbsp; Which signals mattered most?</h2>Average decrease in logistic regression ROC AUC after shuffling one feature in held-out data. Longer bars mean more ranking information was lost. Top five shown.<div style="display:block" id=importance></div><p>Correlated variables can share information. These scores describe the model and cannot identify what caused a departure.</p></section>
+<section><h2>Study limits</h2>Exploratory classification of fictional records. Thresholds illustrate trade-offs. There is no future test period or external validation. Do not use this example to make employment decisions. <a href="https://github.com/IBM/employee-attrition-aif360/blob/master/data/emp_attrition.csv">IBM source CSV</a></section>
+<script>
+const [groups,models,imp]=DATA_HERE;
+const el=id=>document.getElementById(id),pct=v=>(100*v).toFixed(1)+'%';
+for(const name of new Set(groups.map(x=>x.Department)))el('dept').add(new Option(name,name));
+function update(){
+let a=groups.filter(x=>[['dept','Department'],['ot','OverTime'],['bal','WorkLifeBalance']].every(([k,f])=>!el(k).value||el(k).value==x[f]));
+let sum=k=>a.reduce((s,x)=>s+x[k],0),n=sum('n'),l=sum('left');
+el('summary').innerHTML=[['Records',n],['Departures',l],['Stayed',n-l],['Attrition',n?pct(l/n):'N/A']].map(([k,v])=>'<article>'+k+'<b>'+v+'</b></article>').join('');
+el('context').textContent=n<30?'Small sample. Interpret with caution.':'Full sample reference: 237 departures (16.1%).';
+let rows=models.filter(x=>x.Threshold==el('cut').value);
+for(let [id,cols] of [['perf',['Accuracy','Precision','Recall','F1','AUC','AP']],['counts',['TP','FN','FP','TN']]])el(id).innerHTML=rows.map(x=>'<tr><th>'+x.Model+'</th>'+cols.map(k=>'<td>'+(id=='counts'?x[k]:k=='Precision'&&!x.TP&&!x.FP?'N/A':['F1','AUC','AP'].includes(k)?x[k].toFixed(3):pct(x[k]))+'</td>').join('')+'</tr>').join('');
+let x=rows[1];el('story').innerHTML='Logistic regression detects '+x.TP+' of 237 departures, with <strong>'+x.FP+' false alarms</strong> among 1,233 people who stayed.';
+}
+el('importance').innerHTML=Object.entries(imp).slice(0,5).map(([k,v])=>'<p>'+k.replace(/([A-Z])/g,' $1')+' · '+v.toFixed(3)+'<br><i style="width:'+Math.min(100,1000*v)+'%"></i></p>').join('');
+document.onchange=update;update()
+</script></html>

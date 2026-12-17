@@ -1,0 +1,25 @@
+Department,OverTime,WorkLifeBalance,n,left
+Human Resources,No,1,3,0
+Human Resources,No,2,6,1
+Human Resources,No,3,28,5
+Human Resources,No,4,9,1
+Human Resources,Yes,1,1,0
+Human Resources,Yes,2,1,1
+Human Resources,Yes,3,14,4
+Human Resources,Yes,4,1,0
+Research & Development,No,1,43,10
+Research & Development,No,2,167,15
+Research & Development,No,3,411,27
+Research & Development,No,4,69,7
+Research & Development,Yes,1,17,9
+Research & Development,Yes,2,68,17
+Research & Development,Yes,3,164,41
+Research & Development,Yes,4,22,7
+Sales,No,1,12,5
+Sales,No,2,67,10
+Sales,No,3,200,22
+Sales,No,4,39,7
+Sales,Yes,1,4,1
+Sales,Yes,2,35,14
+Sales,Yes,3,76,28
+Sales,Yes,4,13,5

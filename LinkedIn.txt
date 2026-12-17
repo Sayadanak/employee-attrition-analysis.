@@ -1,0 +1,25 @@
+An employee attrition model can be 84% accurate and miss every departure.
+
+How? Predict that everyone stays.
+
+In IBM’s fictional HR dataset, 1,233 of 1,470 people stayed. That simple rule gets 83.9% accuracy without identifying a single one of the 237 departures.
+
+I compared that baseline with logistic regression and a random forest using five-fold cross-validation.
+
+At a 0.30 cutoff, logistic regression scored 83.8% accuracy. Almost the same number, but a very different result.
+
+• 128 departures detected
+• 109 departures missed
+• 129 false alarms
+
+Raising the cutoff to 0.50 reduced false alarms to 34. It also meant missing 56 more departures.
+
+That’s the question I’d bring to an HR team before choosing a model. What would we actually do with a prediction, and what happens when it’s wrong?
+
+For a first step, I’d look at workloads across teams. In this sample, attrition was 30.5% among people working overtime and 10.4% among those who didn’t. I’d check whether that gap holds within similar roles before drawing conclusions.
+
+This is a classification exercise using fictional data. The records don’t tell us why people left or whether these results would hold in a real workplace.
+
+Source: https://github.com/IBM/employee-attrition-aif360/blob/master/data/emp_attrition.csv
+
+#DataScience #PeopleAnalytics #MachineLearning #Python
